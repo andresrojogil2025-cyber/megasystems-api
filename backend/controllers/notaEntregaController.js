@@ -64,8 +64,8 @@ const notaEntregaController = {
                 const itemTotalVes = precioVes !== null ? precioVes * item.cantidad : null;
 
                 await db.runAsync(
-                    'INSERT INTO nota_entrega_detalles (nota_entrega_id, catalogo_id, cantidad, precio_unitario_usd, precio_unitario_ves, total_usd, total_ves) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                    [nota_entrega_id, item.catalogo_id, item.cantidad, item.precio_usd, precioVes, itemTotalUsd, itemTotalVes]
+                    'INSERT INTO nota_entrega_detalles (nota_entrega_id, catalogo_id, cantidad, precio_unitario_usd, precio_unitario_ves, total_usd, total_ves, comentario) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                    [nota_entrega_id, item.catalogo_id, item.cantidad, item.precio_usd, precioVes, itemTotalUsd, itemTotalVes, item.comentario || null]
                 );
 
                 // Descontar stock si es "producto" (los bienes ya salieron físicamente)

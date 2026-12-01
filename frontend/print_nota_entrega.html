@@ -280,13 +280,15 @@
                         const qty = parseInt(it.cantidad);
                         const totUsd = puUsd * qty;
 
-                        // Usar los montos VES guardados en el momento de la entrega (no recalcular con la tasa actual)
                         const puVes = it.precio_unitario_ves != null ? parseFloat(it.precio_unitario_ves) : puUsd * tasaBcv;
                         const totVes = it.total_ves != null ? parseFloat(it.total_ves) : totUsd * tasaBcv;
+                        const comentarioHtml = it.comentario
+                            ? `<div style="font-size:0.82rem;color:var(--text-light);font-style:italic;margin-top:3px;">${it.comentario}</div>`
+                            : '';
 
                         html += `
                             <tr>
-                                <td><div class="item-desc">${it.item_nombre}</div></td>
+                                <td><div class="item-desc">${it.item_nombre}</div>${comentarioHtml}</td>
                                 <td class="text-center">${qty}</td>
                                 <td class="text-right">
                                     $${formatVez(puUsd)}<br>

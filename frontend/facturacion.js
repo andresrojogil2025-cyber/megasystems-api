@@ -291,7 +291,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 catalogo_id: itemDb.id,
                 nombre: itemDb.nombre,
                 precio_usd: parseFloat(itemDb.precio_usd),
-                cantidad: 1 
+                cantidad: 1,
+                comentario: ''
             });
         }
         renderTable();
@@ -332,6 +333,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderTable();
     };
 
+    window.updateComentario = (id, elm) => {
+        const item = currentItems.find(i => i.catalogo_id === id);
+        if (item) item.comentario = elm.value;
+    };
+
     window.deleteItem = (id) => {
         currentItems = currentItems.filter(i => i.catalogo_id !== id);
         renderTable();
@@ -358,7 +364,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${item.nombre}</strong></td>
+                <td>
+                    <strong>${item.nombre}</strong>
+                    <input type="text" placeholder="Comentario (opcional)..." value="${(item.comentario || '').replace(/"/g, '&quot;')}"
+                           onblur="updateComentario(${item.catalogo_id}, this)"
+                           style="display:block;width:100%;margin-top:5px;padding:3px 7px;border:1px solid #e5e7eb;border-radius:4px;font-size:0.78rem;color:#6b7280;font-family:inherit;box-sizing:border-box;">
+                </td>
                 <td>
                     <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;">
                         <span style="font-size:0.75rem;color:#6b7280;font-weight:600;">$</span>
@@ -420,8 +431,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 client_id: activeClientId,
                 items: currentItems,
                 tasa_bcv_hoy: rate,
-                fecha_documento: invoiceDateInput.value, // Nueva: Enviar fecha seleccionada
-                cotizacion_id: activeQuoteId // Se envía si la factura viene de una cotización
+                fecha_documento: invoiceDateInput.value,
+                cotizacion_id: activeQuoteId,
+                observaciones: document.getElementById('observaciones').value || ''
             };
 
             const res = await fetch(`${API_URL}/billing/${endpointInfo}`, {
@@ -448,10 +460,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 // Limpiar
                 currentItems = [];
                 activeClientId = null;
-                activeQuoteId = null; // Resetear ID de cotización
+                activeQuoteId = null;
                 searchQuote.value = '';
                 selectedClientBox.style.display = 'none';
                 document.getElementById('btnImprimirCotizacion').style.display = 'none';
+                document.getElementById('observaciones').value = '';
                 renderTable();
                 
                 // Recargar lista de cotizaciones por si se generó una nueva

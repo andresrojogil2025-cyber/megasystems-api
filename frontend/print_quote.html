@@ -378,10 +378,16 @@
 
         <!-- TOTALS & CONDITIONS -->
         <div class="totals-section">
-            <div class="terms-box">
-                <h4>Condiciones Comerciales</h4>
-                <p style="margin:0;">• <strong>Válido por 5 días</strong> a partir de la fecha de emisión.</p>
-                <p style="margin:5px 0 0 0;">• Los montos en Bolívares son referenciales y sujetos a variación según la tasa de cambio vigente al momento del pago final.</p>
+            <div style="display:flex; flex-direction:column; gap:12px; width:50%;">
+                <div class="terms-box" style="width:auto;">
+                    <h4>Condiciones Comerciales</h4>
+                    <p style="margin:0;">• <strong>Válido por 5 días</strong> a partir de la fecha de emisión.</p>
+                    <p style="margin:5px 0 0 0;">• Los montos en Bolívares son referenciales y sujetos a variación según la tasa de cambio vigente al momento del pago final.</p>
+                </div>
+                <div id="blockObservaciones" style="display:none; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:14px;">
+                    <h4 style="margin:0 0 6px; font-size:0.9rem; color:#334155;">Notas</h4>
+                    <p id="lblObservaciones" style="margin:0; font-size:0.9rem; color:#475569; white-space:pre-wrap;"></p>
+                </div>
             </div>
 
             <div class="totals-box">
@@ -460,13 +466,14 @@
                         const puUsd = parseFloat(it.precio_unitario_usd);
                         const qty = parseInt(it.cantidad);
                         const totUsd = puUsd * qty;
-                        
                         const puVes = puUsd * tasaBcv;
                         const totVes = totUsd * tasaBcv;
-
+                        const comentarioHtml = it.comentario
+                            ? `<div style="font-size:0.82rem;color:var(--text-light);font-style:italic;margin-top:3px;">${it.comentario}</div>`
+                            : '';
                         html += `
                             <tr>
-                                <td><div class="item-desc">${it.item_nombre}</div></td>
+                                <td><div class="item-desc">${it.item_nombre}</div>${comentarioHtml}</td>
                                 <td class="text-center">${qty}</td>
                                 <td class="text-right">
                                     $${formatVez(puUsd)}<br>
@@ -493,6 +500,11 @@
                     document.getElementById('subVes').innerText = formatVez(subUsd * tasaBcv);
                     document.getElementById('ivaVes').innerText = formatVez(ivaUsd * tasaBcv);
                     document.getElementById('totVes').innerText = formatVez(tUsd * tasaBcv);
+
+                    if (q.observaciones) {
+                        document.getElementById('lblObservaciones').innerText = q.observaciones;
+                        document.getElementById('blockObservaciones').style.display = 'block';
+                    }
 
                 } else {
                     alert("Error cargando la cotización");

@@ -294,6 +294,12 @@
             <tbody id="itemsBody"></tbody>
         </table>
 
+        <!-- OBSERVACIONES -->
+        <div id="blockObservaciones" style="display:none; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:14px; margin-bottom:20px;">
+            <h4 style="margin:0 0 6px; font-size:0.9rem; color:#334155;">Notas</h4>
+            <p id="lblObservaciones" style="margin:0; font-size:0.9rem; color:#475569; white-space:pre-wrap;"></p>
+        </div>
+
         <!-- TOTALS -->
         <div class="totals-section">
             <div class="totals-box">
@@ -368,9 +374,12 @@
                         const totUsd = puUsd * qty;
                         const puVes = puUsd * tasa;
                         const totVes = totUsd * tasa;
+                        const comentarioHtml = it.comentario
+                            ? `<div style="font-size:0.82rem;color:var(--text-light);font-style:italic;margin-top:3px;">${it.comentario}</div>`
+                            : '';
                         html += `
                             <tr>
-                                <td><div class="item-desc">${it.item_nombre}</div></td>
+                                <td><div class="item-desc">${it.item_nombre}</div>${comentarioHtml}</td>
                                 <td class="text-center">${qty}</td>
                                 <td class="text-right">
                                     $${fmt(puUsd)}<br>
@@ -394,6 +403,11 @@
                     document.getElementById('subVes').innerText = fmt(subUsd * tasa);
                     document.getElementById('ivaVes').innerText = fmt(ivaUsd * tasa);
                     document.getElementById('totVes').innerText = fmt(tUsd * tasa);
+
+                    if (f.observaciones) {
+                        document.getElementById('lblObservaciones').innerText = f.observaciones;
+                        document.getElementById('blockObservaciones').style.display = 'block';
+                    }
                 } else {
                     alert("Error cargando la factura");
                 }

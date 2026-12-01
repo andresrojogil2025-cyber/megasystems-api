@@ -4,7 +4,7 @@ const billerController = {
     // 1. Crear Cotización (Sin impacto fiscal)
     createQuote: async (req, res) => {
         try {
-            const { client_id, items, tasa_bcv_hoy } = req.body;
+            const { client_id, items, tasa_bcv_hoy, observaciones } = req.body;
             let subtotal_usd = 0;
             
             if(!tasa_bcv_hoy || tasa_bcv_hoy <= 0) {
@@ -31,8 +31,8 @@ const billerController = {
 
             // Inserción cotización
             const info = await db.runAsync(
-                'INSERT INTO cotizaciones (cliente_id, nro_cotizacion, subtotal_usd, iva_usd, total_usd, tasa_bcv) VALUES (?, ?, ?, ?, ?, ?)',
-                [client_id, newNro, subtotal_usd, iva_usd, total_usd, tasa_bcv_final]
+                'INSERT INTO cotizaciones (cliente_id, nro_cotizacion, subtotal_usd, iva_usd, total_usd, tasa_bcv, observaciones) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [client_id, newNro, subtotal_usd, iva_usd, total_usd, tasa_bcv_final, observaciones || null]
             );
             const cotizacion_id = info.lastID;
 
@@ -43,8 +43,8 @@ const billerController = {
                     const precio = row[0].precio_usd;
                     
                     await db.runAsync(
-                        'INSERT INTO cotizacion_detalles (cotizacion_id, catalogo_id, cantidad, precio_unitario_usd, total_usd) VALUES (?, ?, ?, ?, ?)',
-                        [cotizacion_id, item.catalogo_id, item.cantidad, precio, item.cantidad * precio]
+                        'INSERT INTO cotizacion_detalles (cotizacion_id, catalogo_id, cantidad, precio_unitario_usd, total_usd, comentario) VALUES (?, ?, ?, ?, ?, ?)',
+                        [cotizacion_id, item.catalogo_id, item.cantidad, precio, item.cantidad * precio, item.comentario || null]
                     );
                 }
             }
@@ -63,7 +63,7 @@ const billerController = {
     // 2. Facturación e Impacto Fiscal
     createInvoice: async (req, res) => {
         try {
-            const { client_id, items, tasa_bcv_hoy, cotizacion_id, fecha_documento } = req.body;
+            const { client_id, items, tasa_bcv_hoy, cotizacion_id, fecha_documento, observaciones } = req.body;
             
             if(!tasa_bcv_hoy || tasa_bcv_hoy <= 0) {
                 return res.status(400).json({error: "La Tasa BCV es obligatoria"});
@@ -99,23 +99,24 @@ const billerController = {
             const nro_control = `00-${facturaNumber.toString().padStart(8, '0')}`;
 
             // Insertar Factura (Soportando fecha retroactiva)
-            const queryFactura = `INSERT INTO facturas 
-                (cliente_id, fecha, nro_factura, nro_control, tasa_bcv, subtotal_usd, iva_usd, total_usd, subtotal_ves, iva_ves, total_ves, cotizacion_asociada_id) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+            const queryFactura = `INSERT INTO facturas
+                (cliente_id, fecha, nro_factura, nro_control, tasa_bcv, subtotal_usd, iva_usd, total_usd, subtotal_ves, iva_ves, total_ves, cotizacion_asociada_id, observaciones)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
             const info = await db.runAsync(queryFactura, [
-                client_id, 
-                fecha_documento || new Date().toISOString(), 
-                nro_factura, 
-                nro_control, 
-                tasa_bcv_final, 
-                subtotal_usd, 
-                iva_usd, 
-                total_usd, 
-                subtotal_ves, 
-                iva_ves, 
-                total_ves, 
-                cotizacion_id || null
+                client_id,
+                fecha_documento || new Date().toISOString(),
+                nro_factura,
+                nro_control,
+                tasa_bcv_final,
+                subtotal_usd,
+                iva_usd,
+                total_usd,
+                subtotal_ves,
+                iva_ves,
+                total_ves,
+                cotizacion_id || null,
+                observaciones || null
             ]);
             const factura_id = info.lastID;
 
@@ -126,8 +127,8 @@ const billerController = {
                 const precioVes = item.precio_usd * tasa_bcv_final;
 
                 await db.runAsync(
-                    'INSERT INTO factura_detalles (factura_id, catalogo_id, cantidad, precio_unitario_usd, precio_unitario_ves, total_usd, total_ves) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                    [factura_id, item.catalogo_id, item.cantidad, item.precio_usd, precioVes, itemTotalUsd, itemTotalVes]
+                    'INSERT INTO factura_detalles (factura_id, catalogo_id, cantidad, precio_unitario_usd, precio_unitario_ves, total_usd, total_ves, comentario) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                    [factura_id, item.catalogo_id, item.cantidad, item.precio_usd, precioVes, itemTotalUsd, itemTotalVes, item.comentario || null]
                 );
 
                 // Disminuir Stock si es "producto"
