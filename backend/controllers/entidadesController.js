@@ -34,10 +34,6 @@ const entidadesController = {
             if (!tipo || !nombre_razon || !rif) {
                 return res.status(400).json({ error: 'Tipo, Razón Social y RIF son obligatorios' });
             }
-            if (tipo === 'cliente' && !whatsapp) {
-                return res.status(400).json({ error: 'El WhatsApp es obligatorio para los clientes' });
-            }
-
             const info = await db.runAsync(
                 'INSERT INTO entidades (tipo, nombre_razon, rif, direccion, telefono, email, sector, whatsapp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
                 [tipo, nombre_razon.toUpperCase(), rif.toUpperCase(), direccion, telefono, email, sector || null, whatsapp || null]
@@ -62,10 +58,6 @@ const entidadesController = {
             if (!tipo || !nombre_razon || !rif) {
                 return res.status(400).json({ error: 'Tipo, Razón Social y RIF son obligatorios' });
             }
-            if (tipo === 'cliente' && !whatsapp) {
-                return res.status(400).json({ error: 'El WhatsApp es obligatorio para los clientes' });
-            }
-
             await db.runAsync(
                 'UPDATE entidades SET tipo = ?, nombre_razon = ?, rif = ?, direccion = ?, telefono = ?, email = ?, sector = ?, whatsapp = ? WHERE id = ?',
                 [tipo, nombre_razon.toUpperCase(), rif.toUpperCase(), direccion, telefono, email, sector || null, whatsapp || null, id]
